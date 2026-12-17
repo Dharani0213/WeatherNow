@@ -1,0 +1,201 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WeatherNow - Register</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-family: Arial, sans-serif;
+    background:
+      linear-gradient(rgba(0,10,30,.35),rgba(0,10,30,.5)),
+      url("https://images.unsplash.com/photo-1519608487953-e999c86e7455?w=1600");
+    background-size: cover;
+    background-position: center;
+    padding: 20px;
+}
+
+.register-card {
+    width: 100%;
+    max-width: 420px;
+    padding: 35px;
+    color: white;
+    border: 1px solid rgba(255,255,255,.55);
+    border-radius: 20px;
+    background: rgba(255,255,255,.13);
+    backdrop-filter: blur(18px);
+    box-shadow: 0 15px 40px rgba(0,0,0,.35);
+}
+
+.logo {
+    text-align: center;
+    font-size: 38px;
+    margin-bottom: 10px;
+}
+
+h1 {
+    text-align: center;
+    font-size: 27px;
+    margin-bottom: 8px;
+}
+
+.subtitle {
+    text-align: center;
+    color: #dcecff;
+    font-size: 13px;
+    margin-bottom: 25px;
+}
+
+label {
+    display: block;
+    font-size: 13px;
+    margin: 14px 0 7px;
+}
+
+input {
+    width: 100%;
+    padding: 13px;
+    border: none;
+    border-radius: 7px;
+    outline: none;
+    font-size: 14px;
+}
+
+button {
+    width: 100%;
+    padding: 13px;
+    margin-top: 22px;
+    border: none;
+    border-radius: 7px;
+    background: #05b9f5;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #008fd0;
+}
+
+.bottom-text {
+    text-align: center;
+    font-size: 12px;
+    margin-top: 23px;
+    color: #e5efff;
+}
+
+a {
+    color: white;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+#message {
+    text-align: center;
+    margin-top: 15px;
+    color: #ffe08a;
+    font-size: 13px;
+}
+
+@media(max-width: 480px) {
+    .register-card {
+        padding: 28px 23px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="register-card">
+
+    <div class="logo">🌦️</div>
+
+    <h1>Create Account</h1>
+    <p class="subtitle">Join WeatherNow today!</p>
+
+    <form onsubmit="registerUser(event)">
+
+        <label>Username</label>
+        <input type="text" id="regUsername"
+               placeholder="Choose username" required>
+
+        <label>Email</label>
+        <input type="email" id="regEmail"
+               placeholder="Enter email address" required>
+
+        <label>Password</label>
+        <input type="password" id="regPassword"
+               placeholder="Create password" required minlength="8">
+
+        <button type="submit">Create Account</button>
+
+    </form>
+
+    <p id="message"></p>
+
+    <p class="bottom-text">
+        Already have an account?
+        <a href="/login/">Sign in</a>
+    </p>
+
+</div>
+
+<script>
+async function registerUser(event) {
+    event.preventDefault();
+
+    const username = document.getElementById("regUsername").value;
+    const email = document.getElementById("regEmail").value;
+    const password = document.getElementById("regPassword").value;
+    const message = document.getElementById("message");
+
+    message.textContent = "Creating account...";
+
+    try {
+        const response = await fetch("/api/register/", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                username: username,
+                email: email,
+                password: password
+            })
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+            message.textContent = "Registration successful! Please login.";
+            document.querySelector("form").reset();
+        } else {
+            message.textContent =
+                data.username?.[0] ||
+                data.email?.[0] ||
+                data.password?.[0] ||
+                data.detail ||
+                "Registration failed. Please check your details.";
+        }
+
+    } catch (error) {
+        message.textContent = "Server connection failed.";
+    }
+}
+</script>
+
+</body>
+</html>

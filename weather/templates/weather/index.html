@@ -1,0 +1,1240 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>WeatherNow Dashboard</title>
+
+    <link rel="stylesheet" href="{% static 'weather/style.css' %}">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+<div class="dashboard-layout">
+
+    <!-- SIDEBAR -->
+
+    <aside class="sidebar">
+
+        <div class="brand">
+            <h2>🌤 WeatherNow</h2>
+            <p>Weather Intelligence</p>
+        </div>
+
+        <nav class="sidebar-nav">
+
+            <a href="#dashboard" class="active">🏠 Dashboard</a>
+
+            <a href="#current-weather">🌡 Current Weather</a>
+
+            <a href="#forecast-section">📅 7-Day Forecast</a>
+
+            <a href="#hourly-section">🕒 Hourly Forecast</a>
+
+            <a href="#favourites-section">⭐ Favourite Cities</a>
+
+            <a href="#compare-section">🌍 Compare Cities</a>
+
+            <a href="#alerts-section">⛈ Weather Alerts</a>
+
+            <a href="#analysis-section">📊 Weather Analysis</a>
+
+            <a href="#profile-section">👤 My Profile</a>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+
+            <button onclick="logoutUser()">🚪 Logout</button>
+
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN DASHBOARD -->
+
+    <main class="main-content" id="dashboard">
+
+
+        <!-- HEADER -->
+
+        <header class="top-header">
+
+            <div>
+                <h1>Weather Dashboard</h1>
+                <p>Welcome to WeatherNow</p>
+            </div>
+
+            <div class="user-info">
+                🌤 Live Weather
+            </div>
+
+        </header>
+
+
+        <!-- SEARCH -->
+
+        <section class="search-box">
+
+            <input
+                type="text"
+                id="cityInput"
+                placeholder="Enter city name..."
+                value="Bengaluru"
+            >
+
+            <button onclick="getWeather()">Search</button>
+
+            <button onclick="getMyLocation()">
+                📍 My Location
+            </button>
+
+        </section>
+
+        <p id="message"></p>
+
+
+        <!-- CURRENT WEATHER -->
+
+        <section class="weather-card" id="current-weather">
+
+            <h2 id="city">Loading...</h2>
+
+            <div class="temperature">
+                <span id="temperature">--</span>°C
+            </div>
+
+            <h3 id="condition">Loading weather...</h3>
+
+            <div class="details">
+
+                <div class="detail-box">
+                    <span>🌡</span>
+                    <p>Feels Like</p>
+                    <h3 id="feels">--</h3>
+                </div>
+
+                <div class="detail-box">
+                    <span>💧</span>
+                    <p>Humidity</p>
+                    <h3 id="humidity">--</h3>
+                </div>
+
+                <div class="detail-box">
+                    <span>💨</span>
+                    <p>Wind Speed</p>
+                    <h3 id="wind">--</h3>
+                </div>
+
+                <div class="detail-box">
+                    <span>🌧</span>
+                    <p>Rainfall</p>
+                    <h3 id="rain">--</h3>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- 7 DAY FORECAST -->
+
+        <section class="forecast-section" id="forecast-section">
+
+            <h2>📅 7-Day Forecast</h2>
+
+            <div id="forecast" class="forecast-grid"></div>
+
+        </section>
+
+
+        <!-- HOURLY FORECAST -->
+
+        <section class="forecast-section" id="hourly-section">
+
+            <h2>🕒 24-Hour Forecast</h2>
+
+            <div id="hourlyForecast" class="hourly-grid"></div>
+
+        </section>
+
+
+        <!-- FAVOURITE CITIES -->
+
+        <section class="favourite-section" id="favourites-section">
+
+            <h2>⭐ Favourite Cities</h2>
+
+            <button onclick="saveFavourite()">
+                + Add Current City
+            </button>
+            <button onclick="addAnotherFavourite()" title="Add another city">
+                +
+            </button>
+
+            <div id="favouriteCities"></div>
+
+        </section>
+
+
+        <!-- COMPARE CITIES -->
+
+        <section class="compare-section" id="compare-section">
+
+            <h2>🌍 Compare Cities</h2>
+
+            <div class="compare-input">
+
+                <input
+                    type="text"
+                    id="city1"
+                    placeholder="First city"
+                    value="Bengaluru"
+                >
+
+                <input
+                    type="text"
+                    id="city2"
+                    placeholder="Second city"
+                    value="Chennai"
+                >
+
+                <button onclick="compareCities()">Compare</button>
+
+            </div>
+
+            <div id="comparisonResult"></div>
+
+        </section>
+
+
+        <!-- WEATHER ALERTS -->
+
+        <section class="alert-section" id="alerts-section">
+
+            <h2>⛈ Weather Alerts</h2>
+
+            <button onclick="getAlerts()">
+                Check Weather Alerts
+            </button>
+
+            <div id="alertResult"></div>
+
+        </section>
+
+
+        <!-- CHARTS -->
+
+        <section id="analysis-section">
+
+            <div class="chart-section">
+
+                <h2>📊 Temperature Analysis</h2>
+
+                <canvas id="temperatureChart"></canvas>
+
+            </div>
+
+            <div class="chart-section">
+
+                <h2>💧 Humidity Analysis</h2>
+
+                <canvas id="humidityChart"></canvas>
+
+            </div>
+
+        </section>
+
+
+        <!-- PROFILE -->
+
+        <section class="chart-section" id="profile-section">
+
+            <h2>👤 My Profile</h2>
+
+            <button onclick="getProfile()">View My Profile</button>
+
+            <pre id="profileResult"></pre>
+
+        </section>
+
+
+        <!-- FOOTER -->
+
+        <footer>
+            <p>WeatherNow | Powered by Open-Meteo API</p>
+        </footer>
+
+    </main>
+
+</div>
+
+
+<!-- JAVASCRIPT -->
+
+<script>
+
+// ======================================
+// AUTHENTICATION CHECK
+// ======================================
+
+function getToken() {
+
+    return localStorage.getItem("access") ||
+           localStorage.getItem("accessToken");
+
+}
+
+const token = getToken();
+
+if (!token) {
+
+    window.location.replace("/login/");
+
+}
+
+
+// ======================================
+// WEATHER CONDITION
+// ======================================
+
+function getCondition(code) {
+
+    if (code === 0) return "Clear Sky";
+
+    if ([1, 2, 3].includes(code)) return "Partly Cloudy";
+
+    if ([45, 48].includes(code)) return "Foggy";
+
+    if ([51, 53, 55, 56, 57].includes(code)) return "Drizzle";
+
+    if ([61, 63, 65, 66, 67].includes(code)) return "Rainy";
+
+    if ([71, 73, 75, 77].includes(code)) return "Snowy";
+
+    if ([80, 81, 82].includes(code)) return "Rain Showers";
+
+    if ([95, 96, 99].includes(code)) return "Thunderstorm";
+
+    return "Weather Information";
+
+}
+
+
+// ======================================
+// DISPLAY WEATHER
+// ======================================
+
+function displayWeather(data) {
+
+    const current = data.current_weather;
+
+    if (!current) {
+        throw new Error("Weather information unavailable");
+    }
+
+    document.getElementById("city").innerText =
+        (data.city || "Current Location") +
+        (data.country ? ", " + data.country : "");
+
+    document.getElementById("temperature").innerText =
+        current.temperature_2m;
+
+    document.getElementById("feels").innerText =
+        current.apparent_temperature + "°C";
+
+    document.getElementById("humidity").innerText =
+        current.relative_humidity_2m + "%";
+
+    document.getElementById("wind").innerText =
+        current.wind_speed_10m + " km/h";
+
+    document.getElementById("rain").innerText =
+        current.precipitation + " mm";
+
+    document.getElementById("condition").innerText =
+        getCondition(current.weather_code);
+
+    if (data.daily_forecast) {
+        displayForecast(data.daily_forecast);
+    }
+
+    if (data.hourly_forecast) {
+
+        displayHourly(data.hourly_forecast);
+
+        createCharts(data.hourly_forecast);
+
+    }
+
+}
+
+
+// ======================================
+// GET WEATHER
+// ======================================
+
+async function getWeather() {
+
+    const city = document.getElementById("cityInput").value.trim();
+
+    const message = document.getElementById("message");
+
+    if (!city) {
+
+        message.innerText = "Please enter a city name";
+
+        return;
+
+    }
+
+    message.innerText = "Loading weather...";
+
+    try {
+
+        const response = await fetch(
+            `/api/weather/?city=${encodeURIComponent(city)}`
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+
+            throw new Error(data.error || "Weather unavailable");
+
+        }
+
+        displayWeather(data);
+
+        message.innerText = "";
+
+    }
+
+    catch (error) {
+
+        message.innerText = error.message;
+
+    }
+
+}
+
+
+// ======================================
+// 7 DAY FORECAST
+// ======================================
+
+function displayForecast(daily) {
+
+    const container = document.getElementById("forecast");
+
+    container.innerHTML = "";
+
+    daily.time.forEach((date, index) => {
+
+        const day = new Date(date + "T00:00:00")
+            .toLocaleDateString("en-US", {
+                weekday: "short"
+            });
+
+        const card = document.createElement("div");
+
+        card.className = "forecast-card";
+
+        const heading = document.createElement("h3");
+        heading.textContent = day;
+
+        const condition = document.createElement("p");
+        condition.textContent =
+            getCondition(daily.weather_code[index]);
+
+        const maximum = document.createElement("h2");
+        maximum.textContent =
+            daily.temperature_2m_max[index] + "°";
+
+        const minimum = document.createElement("p");
+        minimum.textContent =
+            daily.temperature_2m_min[index] + "°C min";
+
+        card.append(
+            heading,
+            condition,
+            maximum,
+            minimum
+        );
+
+        container.appendChild(card);
+
+    });
+
+}
+
+
+// ======================================
+// 24 HOUR FORECAST
+// ======================================
+
+function displayHourly(hourly) {
+
+    const container = document.getElementById("hourlyForecast");
+
+    container.innerHTML = "";
+
+    for (let i = 0; i < Math.min(24, hourly.time.length); i++) {
+
+        const time = new Date(hourly.time[i])
+            .toLocaleTimeString([], {
+                hour: "2-digit",
+                minute: "2-digit"
+            });
+
+        const card = document.createElement("div");
+
+        card.className = "hourly-card";
+
+        const heading = document.createElement("h4");
+        heading.textContent = time;
+
+        const temperature = document.createElement("h2");
+        temperature.textContent =
+            hourly.temperature_2m[i] + "°C";
+
+        const humidity = document.createElement("p");
+        humidity.textContent =
+            "💧 " + hourly.relative_humidity_2m[i] + "%";
+
+        const rain = document.createElement("p");
+        rain.textContent =
+            "🌧 " + hourly.precipitation_probability[i] + "%";
+
+        card.append(
+            heading,
+            temperature,
+            humidity,
+            rain
+        );
+
+        container.appendChild(card);
+
+    }
+
+}
+
+
+// ======================================
+// WEATHER CHARTS
+// ======================================
+
+let temperatureChartInstance = null;
+
+let humidityChartInstance = null;
+
+
+function createCharts(hourly) {
+
+    const labels = hourly.time.slice(0, 24).map(time => {
+
+        return new Date(time).toLocaleTimeString(
+            [],
+            { hour: "2-digit" }
+        );
+
+    });
+
+    const temperatures =
+        hourly.temperature_2m.slice(0, 24);
+
+    const humidity =
+        hourly.relative_humidity_2m.slice(0, 24);
+
+
+    if (temperatureChartInstance) {
+
+        temperatureChartInstance.destroy();
+
+    }
+
+    temperatureChartInstance = new Chart(
+
+        document.getElementById("temperatureChart"),
+
+        {
+
+            type: "line",
+
+            data: {
+
+                labels: labels,
+
+                datasets: [{
+
+                    label: "Temperature °C",
+
+                    data: temperatures,
+
+                    borderWidth: 3,
+
+                    tension: 0.4,
+
+                    fill: true
+
+                }]
+
+            },
+
+            options: {
+
+                responsive: true,
+
+                maintainAspectRatio: true
+
+            }
+
+        }
+
+    );
+
+
+    if (humidityChartInstance) {
+
+        humidityChartInstance.destroy();
+
+    }
+
+    humidityChartInstance = new Chart(
+
+        document.getElementById("humidityChart"),
+
+        {
+
+            type: "bar",
+
+            data: {
+
+                labels: labels,
+
+                datasets: [{
+
+                    label: "Humidity %",
+
+                    data: humidity,
+
+                    borderWidth: 1
+
+                }]
+
+            },
+
+            options: {
+
+                responsive: true,
+
+                maintainAspectRatio: true
+
+            }
+
+        }
+
+    );
+
+}
+
+
+// ======================================
+// CURRENT LOCATION
+// ======================================
+
+function getMyLocation() {
+
+    if (!navigator.geolocation) {
+
+        alert("Geolocation is not supported");
+
+        return;
+
+    }
+
+    navigator.geolocation.getCurrentPosition(
+
+        async function(position) {
+
+            const latitude = position.coords.latitude;
+
+            const longitude = position.coords.longitude;
+
+            try {
+
+                const response = await fetch(
+                    `/api/weather/?lat=${latitude}&lon=${longitude}`
+                );
+
+                const data = await response.json();
+
+                if (!response.ok) {
+
+                    throw new Error(data.error || "Location weather unavailable");
+
+                }
+
+                displayWeather(data);
+
+                document.getElementById("cityInput").value =
+                    data.city || "Current Location";
+
+            }
+
+            catch(error) {
+
+                alert(error.message);
+
+            }
+
+        },
+
+        function() {
+
+            alert("Please allow location permission");
+
+        }
+
+    );
+
+}
+
+
+// ======================================
+// FAVOURITE CITIES
+// ======================================
+
+async function showFavourites() {
+
+    const token = getToken();
+
+    const container =
+        document.getElementById("favouriteCities");
+
+    container.innerHTML = "";
+
+    if (!token) return;
+
+    try {
+
+        const response = await fetch("/api/favourites/", {
+
+            headers: {
+
+                "Authorization": "Bearer " + token
+
+            }
+
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+
+            throw new Error(data.detail || "Unable to load favourites");
+
+        }
+
+        if (!data.favourites || data.favourites.length === 0) {
+
+            container.innerText =
+                "No favourite cities added yet.";
+
+            return;
+
+        }
+
+        data.favourites.forEach(item => {
+
+            const wrapper = document.createElement("div");
+
+            const cityButton = document.createElement("button");
+
+            cityButton.textContent = item.city;
+
+            cityButton.onclick = () => {
+
+                document.getElementById("cityInput").value =
+                    item.city;
+
+                getWeather();
+
+            };
+
+            const deleteButton = document.createElement("button");
+
+            deleteButton.textContent = "❌";
+
+            deleteButton.onclick = () => {
+
+                deleteFavourite(item.id);
+
+            };
+
+            wrapper.append(cityButton, deleteButton);
+
+            container.appendChild(wrapper);
+
+        });
+
+    }
+
+    catch(error) {
+
+        container.innerText = error.message;
+
+    }
+
+}
+
+
+// ======================================
+// ADD FAVOURITE
+// ======================================
+
+async function saveFavourite() {
+
+    const token = getToken();
+
+    const city =
+        document.getElementById("cityInput").value.trim();
+
+    if (!token) {
+
+        alert("Please login first");
+
+        return;
+
+    }
+
+    if (!city) {
+
+        alert("Enter a city first");
+
+        return;
+
+    }
+
+    try {
+
+        const response = await fetch("/api/favourites/", {
+
+            method: "POST",
+
+            headers: {
+
+                "Content-Type": "application/json",
+
+                "Authorization": "Bearer " + token
+
+            },
+
+            body: JSON.stringify({
+
+                city: city
+
+            })
+
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+
+            throw new Error(
+                data.message ||
+                data.error ||
+                data.detail ||
+                "Unable to add city"
+            );
+
+        }
+
+        alert("Favourite city added successfully!");
+
+        showFavourites();
+
+    }
+
+    catch(error) {
+
+        alert(error.message);
+
+    }
+
+}
+async function addAnotherFavourite() {
+
+    const city = prompt("Enter city name:");
+
+    if (!city || !city.trim()) {
+        return;
+    }
+
+    try {
+        const response = await fetch("/api/favourites/", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Authorization": "Bearer " + getToken()
+            },
+            body: JSON.stringify({
+                city: city.trim()
+            })
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+            alert("Favourite city added successfully!");
+            showFavourites();
+        } else {
+            alert(data.detail || data.error || JSON.stringify(data));
+        }
+
+    } catch (error) {
+        console.error(error);
+        alert("Unable to add city.");
+    }
+}
+
+
+// ======================================
+// DELETE FAVOURITE
+// ======================================
+
+async function deleteFavourite(cityId) {
+
+    const token = getToken();
+
+    try {
+
+        const response = await fetch(
+            `/api/favourites/${cityId}/`,
+
+            {
+
+                method: "DELETE",
+
+                headers: {
+
+                    "Authorization": "Bearer " + token
+
+                }
+
+            }
+
+        );
+
+        if (!response.ok) {
+
+            const data = await response.json();
+
+            throw new Error(
+                data.error ||
+                data.detail ||
+                "Delete failed"
+            );
+
+        }
+
+        showFavourites();
+
+    }
+
+    catch(error) {
+
+        alert(error.message);
+
+    }
+
+}
+
+
+// ======================================
+// COMPARE CITIES
+// ======================================
+
+async function compareCities() {
+
+    const city1 =
+        document.getElementById("city1").value.trim();
+
+    const city2 =
+        document.getElementById("city2").value.trim();
+
+    const result =
+        document.getElementById("comparisonResult");
+
+    if (!city1 || !city2) {
+
+        result.innerText = "Enter both city names.";
+
+        return;
+
+    }
+
+    result.innerText = "Loading comparison...";
+
+    try {
+
+        const response = await fetch(
+            `/api/compare/?city1=${encodeURIComponent(city1)}&city2=${encodeURIComponent(city2)}`
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+
+            throw new Error(data.error || "Comparison failed");
+
+        }
+
+        result.innerHTML = "";
+
+        [data.city1, data.city2].forEach(city => {
+
+            const current = city.current;
+
+            const card = document.createElement("div");
+
+            card.className = "compare-card";
+
+            const heading = document.createElement("h3");
+
+            heading.textContent = city.city;
+
+            const country = document.createElement("p");
+
+            country.textContent = city.country;
+
+            const temperature = document.createElement("h2");
+
+            temperature.textContent =
+                current.temperature_2m + "°C";
+
+            const humidity = document.createElement("p");
+
+            humidity.textContent =
+                "Humidity: " +
+                current.relative_humidity_2m + "%";
+
+            const wind = document.createElement("p");
+
+            wind.textContent =
+                "Wind: " +
+                current.wind_speed_10m + " km/h";
+
+            card.append(
+                heading,
+                country,
+                temperature,
+                humidity,
+                wind
+            );
+
+            result.appendChild(card);
+
+        });
+
+    }
+
+    catch(error) {
+
+        result.textContent = error.message;
+
+    }
+
+}
+
+
+// ======================================
+// WEATHER ALERTS
+// ======================================
+
+async function getAlerts() {
+
+    const city =
+        document.getElementById("cityInput").value.trim();
+
+    const result =
+        document.getElementById("alertResult");
+
+    result.innerText = "Checking alerts...";
+
+    try {
+
+        const response = await fetch(
+            `/api/alerts/?city=${encodeURIComponent(city)}`
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+
+            throw new Error(data.error || "Unable to check alerts");
+
+        }
+
+        result.innerHTML = "";
+
+        const heading = document.createElement("h3");
+
+        heading.textContent =
+            data.city + " Weather Alerts";
+
+        result.appendChild(heading);
+
+        if (!data.alerts || data.alerts.length === 0) {
+
+            const message = document.createElement("p");
+
+            message.textContent =
+                data.message || "No weather alerts available.";
+
+            result.appendChild(message);
+
+        }
+
+        else {
+
+            data.alerts.forEach(alert => {
+
+                const card = document.createElement("div");
+
+                card.className = "alert-card";
+
+                const title = document.createElement("h3");
+
+                title.textContent = "⚠️ " + alert.type;
+
+                const description = document.createElement("p");
+
+                description.textContent = alert.message;
+
+                card.append(title, description);
+
+                result.appendChild(card);
+
+            });
+
+        }
+
+    }
+
+    catch(error) {
+
+        result.textContent = error.message;
+
+    }
+
+}
+
+
+// ======================================
+// USER PROFILE
+// ======================================
+
+async function getProfile() {
+
+    const token = getToken();
+
+    const result =
+        document.getElementById("profileResult");
+
+    try {
+
+        const response = await fetch("/api/profile/", {
+
+            headers: {
+
+                "Authorization": "Bearer " + token
+
+            }
+
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+
+            throw new Error(
+                data.detail || "Unable to load profile"
+            );
+
+        }
+
+        result.textContent =
+            JSON.stringify(data, null, 2);
+
+    }
+
+    catch(error) {
+
+        result.textContent = error.message;
+
+    }
+
+}
+
+
+// ======================================
+// LOGOUT
+// ======================================
+
+function logoutUser() {
+
+    localStorage.removeItem("access");
+
+    localStorage.removeItem("refresh");
+
+    localStorage.removeItem("accessToken");
+
+    localStorage.removeItem("refreshToken");
+
+    window.location.replace("/login/");
+
+}
+
+
+// ======================================
+// SIDEBAR ACTIVE MENU
+// ======================================
+
+document.querySelectorAll(".sidebar-nav a").forEach(link => {
+
+    link.addEventListener("click", function() {
+
+        document.querySelectorAll(".sidebar-nav a")
+            .forEach(item => item.classList.remove("active"));
+
+        this.classList.add("active");
+
+    });
+
+});
+
+
+// ======================================
+// INITIALIZE DASHBOARD
+// ======================================
+
+if (getToken()) {
+
+    showFavourites();
+
+    getWeather();
+
+}
+
+</script>
+
+</body>
+</html>
